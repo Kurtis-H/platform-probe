@@ -8,6 +8,10 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # init and analyze must be the same version: one PR for both.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
   - package-ecosystem: docker
     directory: "/"
     schedule:
