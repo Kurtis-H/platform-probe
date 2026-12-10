@@ -25,7 +25,11 @@ jobs:
         # (@latest once jumped to a release needing a newer Go than go.mod).
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: Tests with the race detector
-        run: go test -race -coverprofile=coverage.out ./...
+        # -json for the dashboard's count; the second step prints the usual output from it.
+        run: |
+          mkdir -p reports
+          go test -race -coverprofile=coverage.out -json ./... | tee reports/go-test.json |
+            python3 -c "import sys, json; [print(json.loads(l).get('Output', ''), end='') for l in sys.stdin if l.startswith('{')]"
       - name: At least 85% statement coverage
         run: |
           total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%","",$3); print $3}')
@@ -38,6 +42,12 @@ jobs:
       - name: Known vulnerabilities
         # Pinned for the same reason as staticcheck.
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            gotest Unit tests (race detector): reports/go-test.json
 
   live:
     name: Probes against the real booking platform
