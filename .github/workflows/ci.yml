@@ -86,7 +86,8 @@ jobs:
           nohup npx vite preview --port 4173 --strictPort > ../web.log 2>&1 &
       - name: Start the API with every fix on
         run: |
-          python -m app.seed --events 30 --seats 40 --users 60
+          # Predictable lab keys (key-admin, key-user-N): the seed issues random ones unless asked.
+          python -m app.seed --events 30 --seats 40 --users 60 --demo-keys
           RATE_LIMIT_PER_MINUTE=600 nohup uvicorn app.main:app --port 8000 > api.log 2>&1 &
           for i in $(seq 1 60); do curl -sf localhost:8000/health && curl -sf localhost:4173 >/dev/null && exit 0; sleep 1; done
           cat api.log; exit 1
